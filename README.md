@@ -2,7 +2,7 @@
 
 Przeglądarkowa gra kolejowa w stylu klasycznego *Transport Tycoon Deluxe / OpenTTD* – izometryczna, retro, bez mikrozarządzania. Gracz buduje wyłącznie kolej, a miasta, przemysł i transport lokalny żyją własnym życiem.
 
-**Zagraj:** https://vorphy.github.io/Iron-Hub/ (publikowane automatycznie po każdym pushu na `main`)
+**Zagraj:** https://ironhub.jgd.waw.pl (własny serwer, aktualizowane samo w kilka minut po pushu na `main`). Stary adres na GitHub Pages pozwala pobrać zapisy i odsyła na nowy.
 
 ## Uruchomienie lokalne
 

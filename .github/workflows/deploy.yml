@@ -29,13 +29,12 @@ jobs:
       - run: npx biome ci src tests
       - run: npm test
       - run: npm run build
-        env:
-          # Adres Workera statystyk (worker/README.md); pusty – gra niczego nie wysyła.
-          VITE_STATS_URL: ${{ vars.STATS_URL }}
+      # Stary adres (GitHub Pages) tylko odsyła na nowy, gra jest na własnym serwerze (zadanie "serwer").
+      - run: mkdir _stary && cp worker/stary-adres.html _stary/index.html && cp worker/stary-adres.html _stary/404.html
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: _stary
 
   deploy:
     if: github.ref == 'refs/heads/main'

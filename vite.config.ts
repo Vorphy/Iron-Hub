@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 
-// GitHub Pages serwuje projekt pod /Iron-Hub/. Inny hosting: BASE_PATH=/ npm run build
+// Na serwer (ironhub.jgd.waw.pl) budujemy z BASE_PATH=/; domyślna ścieżka została po GitHub Pages.
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? (process.env.BASE_PATH ?? '/Iron-Hub/') : '/',
   plugins: [preact()],
