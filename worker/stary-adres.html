@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Hub – nowy adres</title>
+<link rel="canonical" href="https://ironhub.jgd.waw.pl/">
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; background: #1d2420; color: #eee6d2; margin: 0; padding: 3rem 1rem; }
+  main { max-width: 34rem; margin: auto; }
+  a { color: #f2c14e; }
+  button, .go { font: inherit; display: inline-block; margin: .3rem .5rem .3rem 0; padding: .6rem 1rem; border: 0; border-radius: 4px;
+    background: #f2c14e; color: #1d2420; cursor: pointer; text-decoration: none; }
+  .go { background: #3d4a42; color: #eee6d2; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Iron Hub ma nowy adres</h1>
+  <p id="info">Przenoszę na <a href="https://ironhub.jgd.waw.pl/">ironhub.jgd.waw.pl</a>…</p>
+  <div id="saves" hidden>
+    <p>W tej przeglądarce jest zapisana gra. Zapis jest przypisany do starego adresu, więc przenieś go w dwóch krokach:</p>
+    <ol>
+      <li>Pobierz zapis na dysk:<br><span id="buttons"></span></li>
+      <li>Otwórz grę pod nowym adresem i wybierz <b>Menu → Importuj z pliku</b>.</li>
+    </ol>
+    <a class="go" id="go" href="https://ironhub.jgd.waw.pl/">Przejdź do gry</a>
+  </div>
+</main>
+<script>
+  // Parametry z linku (np. ?tester=ania) przechodzą na nowy adres.
+  const target = 'https://ironhub.jgd.waw.pl/' + location.search + location.hash;
+  const leave = () => location.replace(target);
+  const $ = (id) => document.getElementById(id);
+  $('go').href = target;
+
+  /** Zapisy z IndexedDB gry (src/persistence/saves.ts): baza „iron-hub”, magazyn „saves”, klucze auto i quick. */
+  function readSaves() {
+    return new Promise((resolve) => {
+      const req = indexedDB.open('iron-hub');
+      req.onupgradeneeded = () => req.transaction.abort(); // bazy nie było: nie tworzymy pustej
+      req.onerror = () => resolve([]);
+      req.onsuccess = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('saves')) return resolve([]);
+        const store = db.transaction('saves').objectStore('saves');
+        const found = [];
+        const names = { auto: 'autozapis', quick: 'szybki zapis' };
+        let left = 2;
+        for (const slot of ['auto', 'quick']) {
+          const get = store.get(slot);
+          const done = () => { if (--left === 0) resolve(found); };
+          get.onerror = done;
+          get.onsuccess = () => {
+            try {
+              const data = JSON.parse(get.result);
+              if (data.format === 'iron-hub-save') found.push({ slot, name: names[slot], text: get.result, date: new Date(data.savedAt) });
+            } catch { /* brak albo uszkodzony zapis */ }
+            done();
+          };
+        }
+      };
+    });
+  }
+
+  function download(save) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([save.text], { type: 'application/json' }));
+    a.download = `iron-hub-${save.slot}-${save.date.toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  (async () => {
+    let saves = [];
+    try { saves = await readSaves(); } catch { /* tryb prywatny */ }
+    if (!saves.length) return leave();
+    $('info').innerHTML = 'Gra działa teraz pod adresem <a href="' + target.replace(/[<>"&]/g, encodeURIComponent) + '">ironhub.jgd.waw.pl</a>.';
+    $('saves').hidden = false;
+    for (const save of saves) {
+      const b = document.createElement('button');
+      b.textContent = `Pobierz ${save.name} (${save.date.toLocaleString('pl-PL')})`;
+      b.onclick = () => download(save);
+      $('buttons').append(b);
+    }
+  })();
+</script>
+<noscript><p><a href="https://ironhub.jgd.waw.pl/">Przejdź pod nowy adres</a></p></noscript>
+</body>
+</html>
