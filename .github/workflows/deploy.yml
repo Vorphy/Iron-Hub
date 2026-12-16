@@ -47,3 +47,34 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Wersja na własny serwer (https://ironhub.jgd.waw.pl): gotowe pliki na gałęzi "serwer", serwer pobiera je sam co kilka minut.
+  serwer:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /
+          VITE_STATS_URL: https://ironhub.jgd.waw.pl/stats/event
+      - name: Wypchnij gotowe pliki na gałąź "serwer"
+        working-directory: dist
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          test -s index.html
+          git init -q -b serwer
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" serwer
