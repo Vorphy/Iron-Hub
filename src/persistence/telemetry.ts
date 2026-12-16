@@ -2,7 +2,7 @@
  * Anonimowe statystyki do testów z graczami (docs/07-backend-mozliwosci.md, opcja B).
  * Wysyłamy tylko: losowy identyfikator przeglądarki, kod testera z linku (?tester=ania), nazwę firmy,
  * zdarzenie, minuty grania, rozmiar mapy i wersję gry. Bez adresu IP i bez danych osobowych.
- * Adres odbiorcy (Cloudflare Worker) przychodzi z VITE_STATS_URL – bez niego nic nie jest wysyłane
+ * Adres odbiorcy (worker/README.md) przychodzi z VITE_STATS_URL – bez niego nic nie jest wysyłane
  * (serwer deweloperski, testy, kopie gry).
  */
 

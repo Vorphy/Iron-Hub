@@ -56,7 +56,7 @@ function storedMinimap(): MinimapSettings {
   }
 }
 const TUTORIAL_KEY = 'ironhub.tutorial';
-/** Anonimowe statystyki testów – adres Workera z VITE_STATS_URL (patrz worker/README.md). */
+/** Anonimowe statystyki testów – adres odbiorcy z VITE_STATS_URL (patrz worker/README.md). */
 const telemetry = new Telemetry(
   (import.meta.env.VITE_STATS_URL as string | undefined) ?? '',
   CHANGELOG[0]?.date ?? '',

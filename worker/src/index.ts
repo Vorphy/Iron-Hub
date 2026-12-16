@@ -1,5 +1,6 @@
 /**
- * Odbiornik anonimowych statystyk Iron Hub (Cloudflare Worker + D1).
+ * Odbiornik anonimowych statystyk Iron Hub. Uruchamia go worker/serwer.mjs na własnym serwerze (Node + SQLite);
+ * do 16.12.2026 był to Cloudflare Worker z bazą D1, stąd taki interfejs.
  * POST /event   – zdarzenie z gry (JSON jako text/plain, wysyłane przez sendBeacon)
  * GET  /summary – tabela graczy dla nas; wymaga tokena (?token=… albo nagłówek Authorization: Bearer …)
  * Adresu IP nie zapisujemy.
@@ -19,9 +20,9 @@ interface D1Database {
 
 export interface Env {
   DB: D1Database;
-  /** Sekret: `npx wrangler secret put ADMIN_TOKEN`. */
+  /** Hasło do podglądu (na serwerze: /etc/ironhub-stats.env). */
   ADMIN_TOKEN: string;
-  /** Dozwolone strony gry, po przecinku (wrangler.toml). */
+  /** Dozwolone strony gry, po przecinku (ustawienia usługi ironhub-stats). */
   ALLOWED_ORIGINS: string;
 }
 
